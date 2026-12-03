@@ -1,0 +1,435 @@
+{
+  "info": {
+    "name": "Рядом REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5055"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "ad_id",
+      "value": "1"
+    },
+    {
+      "key": "photo_id",
+      "value": "1"
+    },
+    {
+      "key": "complaint_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Сессия",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/session",
+        "description": "Гость. Возвращает user и csrf. Повторить после входа."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.set(\"csrf\", pm.response.json().csrf);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Регистрация",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/auth/register",
+        "description": "Гость. 201; email уникален без учёта регистра; пароль 10-128 символов, буква и цифра.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Участник\",\n  \"email\": \"new@example.test\",\n  \"password\": \"ExamplePass2026\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Вход",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/auth/login",
+        "description": "Гость. 200; создаёт сессию и меняет CSRF-токен.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"anna@example.test\",\n  \"password\": \"DemoPass2026!\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Выход",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/auth/logout",
+        "description": "Любой. 200; очищает сессию.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Справочники",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/dictionaries",
+        "description": "Любой. Категории, города и подписи статусов."
+      }
+    },
+    {
+      "name": "Каталог",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/ads?q=&category_id=&city_id=&condition=&district=&price_min=&price_max=&sort=new&page=1",
+        "description": "Любой. 12 записей на страницу. sort: new, cheap, expensive; condition: new, used."
+      }
+    },
+    {
+      "name": "Карточка",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/ads/{{ad_id}}",
+        "description": "По видимости. Неопубликованное доступно автору и администратору. Контакты скрыты от гостя."
+      }
+    },
+    {
+      "name": "Создать черновик",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ads",
+        "description": "Пользователь. 201, id. Для фото используйте multipart/form-data и повторяющееся поле photos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Стол для кабинета\",\n  \"description\": \"Стол в хорошем состоянии. Самовывоз по договорённости.\",\n  \"price\": 6500,\n  \"category_id\": 1,\n  \"city_id\": 1,\n  \"condition\": \"used\",\n  \"district\": \"Сокольники\",\n  \"contact\": \"seller@example.test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.environment.set(\"ad_id\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Редактировать",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ads/{{ad_id}}",
+        "description": "Автор. 200. Возвращает в draft. version обязателен; конфликт 409. Новые фото заменяют весь набор.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Стол для кабинета\",\n  \"description\": \"Стол в хорошем состоянии. Самовывоз по договорённости.\",\n  \"price\": 6500,\n  \"category_id\": 1,\n  \"city_id\": 1,\n  \"condition\": \"used\",\n  \"district\": \"Сокольники\",\n  \"contact\": \"seller@example.test\",\n  \"version\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Отправить на проверку",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ads/{{ad_id}}/submit",
+        "description": "Автор. draft/rejected -> pending. Иначе 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Завершить",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ads/{{ad_id}}/close",
+        "description": "Автор. published -> closed. Иначе 409.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Удалить",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          }
+        ],
+        "url": "{{base_url}}/api/ads/{{ad_id}}",
+        "description": "Автор. 200. Удаляет связанные записи и файлы фото."
+      }
+    },
+    {
+      "name": "Мои объявления",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/me/ads",
+        "description": "Пользователь. Все собственные записи, включая неопубликованные."
+      }
+    },
+    {
+      "name": "Моё избранное",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/me/favorites",
+        "description": "Пользователь. Только опубликованные сохранённые записи."
+      }
+    },
+    {
+      "name": "Переключить избранное",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ads/{{ad_id}}/favorite",
+        "description": "Пользователь. Возвращает favorite: true/false. Только опубликованные записи.",
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Подать жалобу",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/ads/{{ad_id}}/complaints",
+        "description": "Пользователь. 201. Причина 10-1000 символов; нельзя на своё; одна жалоба пользователя на объявление.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Описание объявления требует проверки.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Обзор модерации",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/admin/overview",
+        "description": "Администратор. Статистика, очередь и жалобы."
+      }
+    },
+    {
+      "name": "Решение модератора",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/ads/{{ad_id}}/decision",
+        "description": "Администратор. pending -> published/rejected; published -> rejected. При отклонении reason 10-1000 символов.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"published\",\n  \"version\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Рассмотреть жалобу",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-Token",
+            "value": "{{csrf}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/admin/complaints/{{complaint_id}}/resolve",
+        "description": "Администратор. open -> resolved. Решение 10-1000 символов.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resolution\": \"Проверка завершена, нарушений не обнаружено.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Фотография",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/media/{{photo_id}}",
+        "description": "По видимости объявления. image/webp; приватная выдача без кэширования."
+      }
+    }
+  ]
+}

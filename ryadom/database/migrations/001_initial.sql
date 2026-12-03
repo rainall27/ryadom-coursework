@@ -1,0 +1,54 @@
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL CHECK(length(name) BETWEEN 2 AND 80),
+ email TEXT NOT NULL COLLATE NOCASE UNIQUE, password_hash TEXT NOT NULL,
+ role TEXT NOT NULL DEFAULT 'user' CHECK(role IN ('user','admin')),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS cities (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);
+CREATE TABLE IF NOT EXISTS ads (
+ id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
+ city_id INTEGER NOT NULL REFERENCES cities(id) ON DELETE RESTRICT,
+ title TEXT NOT NULL CHECK(length(title) BETWEEN 5 AND 120),
+ description TEXT NOT NULL CHECK(length(description) BETWEEN 20 AND 5000),
+ price INTEGER NOT NULL CHECK(price BETWEEN 0 AND 100000000),
+ condition TEXT NOT NULL CHECK(condition IN ('new','used')),
+ district TEXT NOT NULL DEFAULT '' CHECK(length(district)<=80),
+ contact TEXT NOT NULL CHECK(length(contact) BETWEEN 5 AND 120),
+ status TEXT NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','pending','published','rejected','closed')),
+ rejection_reason TEXT NOT NULL DEFAULT '',
+ version INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS photos (
+ id INTEGER PRIMARY KEY, ad_id INTEGER NOT NULL REFERENCES ads(id) ON DELETE CASCADE,
+ filename TEXT NOT NULL UNIQUE, position INTEGER NOT NULL,
+ UNIQUE(ad_id,position)
+);
+CREATE TABLE IF NOT EXISTS favorites (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ ad_id INTEGER NOT NULL REFERENCES ads(id) ON DELETE CASCADE,
+ PRIMARY KEY(user_id,ad_id)
+);
+CREATE TABLE IF NOT EXISTS status_history (
+ id INTEGER PRIMARY KEY, ad_id INTEGER NOT NULL REFERENCES ads(id) ON DELETE CASCADE,
+ actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+ old_status TEXT, new_status TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS complaints (
+ id INTEGER PRIMARY KEY, ad_id INTEGER NOT NULL REFERENCES ads(id) ON DELETE CASCADE,
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ reason TEXT NOT NULL CHECK(length(reason) BETWEEN 10 AND 1000),
+ resolution TEXT NOT NULL DEFAULT '' CHECK(length(resolution)<=1000),
+ status TEXT NOT NULL DEFAULT 'open' CHECK(status IN ('open','resolved')),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE(ad_id,user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_ads_feed ON ads(status,created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ads_filters ON ads(status,category_id,city_id,price);
+CREATE INDEX IF NOT EXISTS idx_ads_owner ON ads(user_id,status);
+CREATE INDEX IF NOT EXISTS idx_history_ad ON status_history(ad_id,id);
+CREATE INDEX IF NOT EXISTS idx_complaints_status ON complaints(status,id);

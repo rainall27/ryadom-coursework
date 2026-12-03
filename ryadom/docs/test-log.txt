@@ -1,0 +1,14 @@
+............................                                             [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.14-final-0 _______________
+
+Name                                 Stmts   Miss  Cover
+--------------------------------------------------------
+outputs\ryadom\backend\__init__.py      45      5    89%
+outputs\ryadom\backend\db.py            22      0   100%
+outputs\ryadom\backend\routes.py       410     54    87%
+outputs\ryadom\backend\seed.py          50     50     0%
+--------------------------------------------------------
+TOTAL                                  527    109    79%
+Coverage JSON written to file work/coverage.json
+28 passed in 209.61s (0:03:29)

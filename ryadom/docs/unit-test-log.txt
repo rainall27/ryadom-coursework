@@ -1,0 +1,8 @@
+test_fraction_and_negative_price_are_rejected (__main__.IntegerValidationTests.test_fraction_and_negative_price_are_rejected) ... ok
+test_identifier_and_version_limits (__main__.IntegerValidationTests.test_identifier_and_version_limits) ... ok
+test_price_boundaries (__main__.IntegerValidationTests.test_price_boundaries) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.001s
+
+OK
